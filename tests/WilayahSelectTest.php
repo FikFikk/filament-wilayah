@@ -258,3 +258,12 @@ it('saves into a one-to-one relationship', function () {
     expect(Address::sole()->only(['customer_id', ...array_keys(BOGOR_ADDRESS)]))
         ->toBe(['customer_id' => $customer->id, ...BOGOR_ADDRESS]);
 });
+
+it('applies global configuration', function () {
+    WilayahSelect::configureUsing(
+        fn (WilayahSelect $select) => $select->depth('city'),
+        during: fn () => livewire(CustomerForm::class)
+            ->assertFormFieldExists('city_code')
+            ->assertFormFieldDoesNotExist('district_code'),
+    );
+});

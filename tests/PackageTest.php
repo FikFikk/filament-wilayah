@@ -2,6 +2,7 @@
 
 use FikFikk\FilamentWilayah\Enums\Level;
 use FikFikk\FilamentWilayah\FilamentWilayahServiceProvider;
+use Illuminate\Support\ServiceProvider;
 
 it('registers the service provider', function () {
     expect(app()->getProviders(FilamentWilayahServiceProvider::class))->not->toBeEmpty();
@@ -47,4 +48,9 @@ it('knows the laravolt table and parent column of each level', function () {
 
 it('loads the laravolt fixtures into the laravolt tables', function () {
     expect(DB::table('indonesia_villages')->count())->toBe(127);
+});
+
+it('offers the config and translations for publishing', function () {
+    expect(ServiceProvider::pathsToPublish(FilamentWilayahServiceProvider::class, 'filament-wilayah-config'))->not->toBeEmpty()
+        ->and(ServiceProvider::pathsToPublish(FilamentWilayahServiceProvider::class, 'filament-wilayah-translations'))->not->toBeEmpty();
 });

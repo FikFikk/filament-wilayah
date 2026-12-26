@@ -168,7 +168,7 @@ class WilayahSelect extends Component implements CanEntangleWithSingularRelation
         )
             ->required(fn (): bool => $this->isRequired());
 
-        if (($parent !== null) && ($parentField !== null)) {
+        if ($parentField !== null) {
             $select
                 ->disabled(fn (Get $get): bool => blank($get($parentField)))
                 // Disabled fields are not saved by default; saving keeps the
