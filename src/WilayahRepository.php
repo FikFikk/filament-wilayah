@@ -39,7 +39,9 @@ class WilayahRepository
     {
         $parentCode = $this->normalize($parentCode);
 
-        if (($level !== Level::Province) && ($parentCode === null)) {
+        // Parent codes come from the browser: only real codes reach the
+        // database and the cache.
+        if (($level !== Level::Province) && (($parentCode === null) || (! $this->exists($parentCode)) || (Level::fromCode($parentCode) !== $level->parent()))) {
             return [];
         }
 
@@ -133,13 +135,19 @@ class WilayahRepository
         $code = $this->normalize($code);
         $level = Level::fromCode($code);
 
-        if ($level === null) {
+        if (($level === null) || (! ctype_digit((string) $code))) {
             return null;
         }
 
-        $parentCode = ($parent = $level->parent())
-            ? substr((string) $code, 0, $parent->codeLength())
-            : null;
+        $parentCode = null;
+
+        if (($parent = $level->parent()) !== null) {
+            $parentCode = substr((string) $code, 0, $parent->codeLength());
+
+            if (! $this->exists($parentCode)) {
+                return null;
+            }
+        }
 
         return $this->rows($level, $parentCode)[$code] ?? null;
     }
@@ -156,13 +164,21 @@ class WilayahRepository
         }
 
         $cacheKey = self::CACHE_PREFIX . $this->version() . ':' . $key;
-        $ttl = config('filament-wilayah.cache.ttl');
+        $rows = $this->cache()->get($cacheKey);
 
-        $load = fn (): array => $this->query($level, $parentCode);
+        if (! is_array($rows)) {
+            $rows = $this->query($level, $parentCode);
 
-        $rows = filled($ttl)
-            ? $this->cache()->remember($cacheKey, (int) $ttl, $load)
-            : $this->cache()->rememberForever($cacheKey, $load);
+            // An empty list means the data is not seeded yet: keep asking the
+            // database instead of caching the gap.
+            if ($rows !== []) {
+                $ttl = config('filament-wilayah.cache.ttl');
+
+                filled($ttl)
+                    ? $this->cache()->put($cacheKey, $rows, (int) $ttl)
+                    : $this->cache()->forever($cacheKey, $rows);
+            }
+        }
 
         return $this->rows[$key] = $rows;
     }

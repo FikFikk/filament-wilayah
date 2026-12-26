@@ -267,3 +267,31 @@ it('applies global configuration', function () {
             ->assertFormFieldDoesNotExist('district_code'),
     );
 });
+
+it('keeps a stale code inside a repeater item', function () {
+    formWith(fn (): array => [Repeater::make('addresses')->schema([WilayahSelect::make()])]);
+    $customer = Customer::create(['addresses' => [[...BOGOR_ADDRESS, 'village_code' => '3201019999']]]);
+
+    $component = livewire(CustomerForm::class, ['record' => $customer]);
+    $item = array_key_first($component->get('data.addresses'));
+
+    $component
+        ->assertFormFieldExists("addresses.{$item}.village_code", fn (Select $field): bool => $field->getOptionLabel() === 'Code 3201019999 (not found)')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($customer->refresh()->addresses[0]['village_code'])->toBe('3201019999');
+});
+
+it('rejects an unknown code in a repeater item that was not saved before', function () {
+    formWith(fn (): array => [Repeater::make('addresses')->schema([WilayahSelect::make()])]);
+    $customer = Customer::create(['addresses' => [[...BOGOR_ADDRESS, 'village_code' => '3201019999']]]);
+
+    $component = livewire(CustomerForm::class, ['record' => $customer]);
+    $item = array_key_first($component->get('data.addresses'));
+
+    $component
+        ->set("data.addresses.{$item}.village_code", '3201018888')
+        ->call('save')
+        ->assertHasFormErrors(["addresses.{$item}.village_code"]);
+});

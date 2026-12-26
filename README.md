@@ -27,7 +27,7 @@ WilayahSelect::make()->required();
 
 - PHP 8.3+
 - Laravel 12.68+ atau 13.29+
-- Filament 5
+- Filament 5.12+
 - `laravolt/indonesia` ~0.46 (terpasang otomatis)
 
 ## Instalasi
@@ -41,7 +41,7 @@ Perintah install:
 
 1. mem-publish migration laravolt, kalau tabel `indonesia_villages` belum ada;
 2. bertanya apakah `php artisan migrate` dijalankan sekarang;
-3. bertanya apakah data wilayah diisi sekarang (`php artisan laravolt:indonesia:seed`, aman diulang);
+3. bertanya apakah data wilayah diisi sekarang (`php artisan laravolt:indonesia:seed`). Kalau data sudah ada, pertanyaannya berubah menjadi "isi ulang?" dengan jawaban default **tidak**, karena seeder laravolt mengosongkan tabel wilayah dulu (lihat [Memperbarui data wilayah](#memperbarui-data-wilayah));
 4. membersihkan cache plugin.
 
 Mau manual? Jalankan sendiri:
@@ -50,6 +50,7 @@ Mau manual? Jalankan sendiri:
 php artisan vendor:publish --provider="Laravolt\Indonesia\ServiceProvider" --tag=migrations
 php artisan migrate
 php artisan laravolt:indonesia:seed
+php artisan filament-wilayah:clear-cache
 ```
 
 Supaya lebih rapi, set `APP_LOCALE=id` agar label tampil dalam Bahasa Indonesia.
@@ -208,6 +209,9 @@ composer update laravolt/indonesia
 php artisan laravolt:indonesia:seed
 php artisan filament-wilayah:clear-cache
 ```
+
+> [!WARNING]
+> `laravolt:indonesia:seed` mengosongkan (`TRUNCATE`) keempat tabel `indonesia_*` sebelum mengisinya lagi. Selama proses itu (sekitar 20 detik), daftar wilayah yang belum ada di cache tampil kosong, dan `id` angka laravolt bisa berubah. Di **PostgreSQL**, Laravel menjalankan `TRUNCATE ... CASCADE`, sehingga tabel kamu yang punya foreign key ke tabel `indonesia_*` **ikut dikosongkan**. Jangan buat foreign key dari tabel kamu ke tabel laravolt, cukup simpan kodenya (seperti contoh migration di atas). Jalankan seed ulang di luar jam sibuk dan backup database dulu.
 
 ## Kustomisasi
 

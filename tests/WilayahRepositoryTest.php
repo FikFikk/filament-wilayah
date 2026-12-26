@@ -5,7 +5,9 @@ use FikFikk\FilamentWilayah\Tests\Fixtures\WilayahFixtures;
 use FikFikk\FilamentWilayah\Wilayah;
 use FikFikk\FilamentWilayah\WilayahRepository;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 function repository(): WilayahRepository
 {
@@ -136,4 +138,33 @@ it('honours the laravolt connection and table prefix', function () {
 it('exposes names through the Wilayah helper', function () {
     expect(Wilayah::name('3201'))->toBe('Kabupaten Bogor')
         ->and(Wilayah::fullName('327302'))->toBe('Coblong, Kota Bandung, Jawa Barat');
+});
+
+it('does not query or cache lists for parent codes that do not exist', function (string $parent) {
+    $repository = repository();
+
+    $queries = countRegionQueries(fn () => expect($repository->options(Level::City, $parent))->toBe([]));
+
+    expect(Cache::has("filament-wilayah:1:city:{$parent}"))->toBeFalse()
+        ->and($queries)->toBeLessThanOrEqual(1);
+})->with(['zzz-1', '99', str_repeat('3', 400)]);
+
+it('does not cache lookups below a parent that does not exist', function () {
+    expect(repository()->name('9999011001'))->toBeNull()
+        ->and(Cache::has('filament-wilayah:1:village:999901'))->toBeFalse()
+        ->and(Cache::has('filament-wilayah:1:district:9999'))->toBeFalse();
+});
+
+it('does not cache empty lists before the data is seeded', function () {
+    Schema::disableForeignKeyConstraints();
+    foreach (['villages', 'districts', 'cities', 'provinces'] as $table) {
+        DB::table("indonesia_{$table}")->delete();
+    }
+    Schema::enableForeignKeyConstraints();
+
+    expect(repository()->options(Level::Province))->toBe([]);
+
+    WilayahFixtures::seed();
+
+    expect(repository()->options(Level::Province))->toHaveCount(3);
 });

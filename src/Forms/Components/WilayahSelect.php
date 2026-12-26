@@ -245,11 +245,59 @@ class WilayahSelect extends Component implements CanEntangleWithSingularRelation
     {
         $record = $component->getRecord();
 
-        if (! $record instanceof Model) {
+        if (($record instanceof Model) && ((string) $record->getAttribute($component->getName()) === $state)) {
+            return true;
+        }
+
+        // Items of a repeater saved as JSON have no record of their own, so
+        // look the value up at the same path in the root record's data.
+        $root = $component->getRootContainer();
+        $rootRecord = $root->getRecord();
+
+        if (! $rootRecord instanceof Model) {
             return false;
         }
 
-        return (string) $record->getAttribute($component->getName()) === $state;
+        $path = $component->getStatePath();
+
+        if (filled($rootStatePath = $root->getStatePath())) {
+            $path = Str::after($path, "{$rootStatePath}.");
+        }
+
+        return in_array($state, $this->getSavedValuesAt($rootRecord->attributesToArray(), explode('.', $path)), strict: true);
+    }
+
+    /**
+     * Values found at a state path, where repeater item keys (UUIDs in the
+     * form state, list indexes in the saved JSON) match every item.
+     *
+     * @param  array<string>  $segments
+     * @return array<string>
+     */
+    protected function getSavedValuesAt(mixed $data, array $segments): array
+    {
+        if ($segments === []) {
+            return is_scalar($data) ? [(string) $data] : [];
+        }
+
+        if (! is_array($data)) {
+            return [];
+        }
+
+        $segment = array_shift($segments);
+
+        if (array_key_exists($segment, $data)) {
+            return $this->getSavedValuesAt($data[$segment], $segments);
+        }
+
+        if (! array_is_list($data)) {
+            return [];
+        }
+
+        return array_merge(...array_map(
+            fn (mixed $item): array => $this->getSavedValuesAt($item, $segments),
+            $data,
+        ));
     }
 
     public function toEmbeddedHtml(): string

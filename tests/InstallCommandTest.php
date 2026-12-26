@@ -71,7 +71,7 @@ function dropLaravoltTables(): void
 it('skips the migrations when the laravolt tables exist', function () {
     $this->artisan('filament-wilayah:install')
         ->expectsOutputToContain('indonesia_villages')
-        ->expectsConfirmation('Isi data wilayah sekarang? Aman dijalankan ulang.', 'no')
+        ->expectsConfirmation('Data wilayah sudah ada (127 desa). Isi ulang? Laravolt mengosongkan tabel indonesia_* lalu mengisinya lagi.', 'no')
         ->assertSuccessful();
 
     expect(publishedLaravoltMigrations())->toBeEmpty()
@@ -80,7 +80,7 @@ it('skips the migrations when the laravolt tables exist', function () {
 
 it('seeds the data when confirmed', function () {
     $this->artisan('filament-wilayah:install')
-        ->expectsConfirmation('Isi data wilayah sekarang? Aman dijalankan ulang.', 'yes')
+        ->expectsConfirmation('Data wilayah sudah ada (127 desa). Isi ulang? Laravolt mengosongkan tabel indonesia_* lalu mengisinya lagi.', 'yes')
         ->assertSuccessful();
 
     expect(FakeLaravoltSeedCommand::$runs)->toBe(1);
@@ -114,10 +114,31 @@ it('clears the region cache', function () {
     DB::table('indonesia_provinces')->where('code', '32')->update(['name' => 'JABAR']);
 
     $this->artisan('filament-wilayah:install')
-        ->expectsConfirmation('Isi data wilayah sekarang? Aman dijalankan ulang.', 'no')
+        ->expectsConfirmation('Data wilayah sudah ada (127 desa). Isi ulang? Laravolt mengosongkan tabel indonesia_* lalu mengisinya lagi.', 'no')
         ->assertSuccessful();
 
     app()->forgetScopedInstances();
 
     expect(app(WilayahRepository::class)->name('32'))->toBe('Jabar');
+});
+
+it('does not re-seed existing data without an explicit yes', function () {
+    // Real console input, so each question takes its default answer.
+    $exitCode = $this->withoutMockingConsoleOutput()->artisan('filament-wilayah:install', ['--no-interaction' => true]);
+
+    expect($exitCode)->toBe(0)
+        ->and(FakeLaravoltSeedCommand::$runs)->toBe(0);
+});
+
+it('seeds empty tables by default', function () {
+    Schema::disableForeignKeyConstraints();
+    foreach (['villages', 'districts', 'cities', 'provinces'] as $table) {
+        DB::table("indonesia_{$table}")->delete();
+    }
+    Schema::enableForeignKeyConstraints();
+
+    $exitCode = $this->withoutMockingConsoleOutput()->artisan('filament-wilayah:install', ['--no-interaction' => true]);
+
+    expect($exitCode)->toBe(0)
+        ->and(FakeLaravoltSeedCommand::$runs)->toBe(1);
 });
