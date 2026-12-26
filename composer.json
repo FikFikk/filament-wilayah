@@ -1,0 +1,81 @@
+{
+    "name": "fikfikk/filament-wilayah",
+    "description": "Cascading Indonesian region selects (provinsi, kabupaten/kota, kecamatan, desa/kelurahan) for Filament, backed by laravolt/indonesia.",
+    "keywords": [
+        "FikFikk",
+        "laravel",
+        "filamentphp",
+        "filament",
+        "filament-plugin",
+        "filament-wilayah"
+    ],
+    "homepage": "https://github.com/fikfikk/filament-wilayah",
+    "support": {
+        "issues": "https://github.com/fikfikk/filament-wilayah/issues",
+        "source": "https://github.com/fikfikk/filament-wilayah"
+    },
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Mochammad Fikri Dwi Fardian",
+            "email": "96419427+FikFikk@users.noreply.github.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^5.0",
+        "spatie/laravel-package-tools": "^1.15.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
+        "nunomaduro/collision": "^8.0",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.7|^4.0",
+        "pestphp/pest-plugin-arch": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0",
+        "pestphp/pest-plugin-livewire": "^3.0|^4.0",
+        "rector/rector": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "FikFikk\\FilamentWilayah\\": "src/",
+            "FikFikk\\FilamentWilayah\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FikFikk\\FilamentWilayah\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@php ./vendor/bin/testbench package:discover --ansi",
+        "analyse": "phpstan analyse",
+        "lint": "pint",
+        "refactor": "rector",
+        "test": "pest",
+        "test:lint": "pint --test",
+        "test:refactor": "rector --dry-run"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "FikFikk\\FilamentWilayah\\FilamentWilayahServiceProvider"
+            ],
+            "aliases": {
+                "FilamentWilayah": "FikFikk\\FilamentWilayah\\Facades\\FilamentWilayah"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "composer/package-versions-deprecated": true,
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
