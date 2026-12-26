@@ -4,13 +4,13 @@ namespace FikFikk\FilamentWilayah\Forms\Components;
 
 use Closure;
 use FikFikk\FilamentWilayah\Enums\Level;
+use FikFikk\FilamentWilayah\Support\RegionSelect;
 use FikFikk\FilamentWilayah\WilayahRepository;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Concerns\EntanglesStateWithSingularRelationship;
 use Filament\Schemas\Components\Contracts\CanEntangleWithSingularRelationships;
-use Filament\Schemas\Components\StateCasts\OptionStateCast;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Components\Contracts\HasEmbeddedView;
@@ -157,17 +157,15 @@ class WilayahSelect extends Component implements CanEntangleWithSingularRelation
         $parentField = $parent ? $this->getFieldName($parent) : null;
         $dependentFields = $this->getDependentFields($level);
 
-        $select = Select::make($this->getFieldName($level))
-            ->label($level->getLabel())
-            ->options(fn (Select $component, Get $get): array => $this->getLevelOptions(
+        $select = RegionSelect::make(
+            $this->getFieldName($level),
+            $level,
+            fn (Select $component, Get $get): array => $this->getLevelOptions(
                 $component,
                 $level,
                 $parentField ? $get($parentField) : null,
-            ))
-            // Codes stay strings ("32", not 32), like laravolt's char columns.
-            ->stateCast(app(OptionStateCast::class, ['isNullable' => true, 'shouldCastToInteger' => false]))
-            ->searchable()
-            ->optionsLimit(fn (Select $component): int => max(50, count($component->getOptions())))
+            ),
+        )
             ->required(fn (): bool => $this->isRequired());
 
         if (($parent !== null) && ($parentField !== null)) {
