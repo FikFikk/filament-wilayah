@@ -3,6 +3,7 @@
 namespace FikFikk\FilamentWilayah;
 
 use FikFikk\FilamentWilayah\Commands\ClearCacheCommand;
+use FikFikk\FilamentWilayah\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -18,6 +19,7 @@ class FilamentWilayahServiceProvider extends PackageServiceProvider
             ->hasTranslations()
             ->hasCommands([
                 ClearCacheCommand::class,
+                InstallCommand::class,
             ]);
     }
 
