@@ -2,6 +2,7 @@
 
 namespace FikFikk\FilamentWilayah;
 
+use FikFikk\FilamentWilayah\Commands\ClearCacheCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -14,6 +15,14 @@ class FilamentWilayahServiceProvider extends PackageServiceProvider
         $package
             ->name(static::$name)
             ->hasConfigFile()
-            ->hasTranslations();
+            ->hasTranslations()
+            ->hasCommands([
+                ClearCacheCommand::class,
+            ]);
+    }
+
+    public function packageRegistered(): void
+    {
+        $this->app->scoped(WilayahRepository::class);
     }
 }

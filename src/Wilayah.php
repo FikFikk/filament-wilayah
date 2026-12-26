@@ -28,4 +28,21 @@ class Wilayah
 
         return NameFormatter::format($raw);
     }
+
+    /**
+     * Formatted name of a province, city, district or village code.
+     */
+    public static function name(int | string | null $code): ?string
+    {
+        return app(WilayahRepository::class)->name($code);
+    }
+
+    /**
+     * Full address from a code up to its province, e.g.
+     * "Pondok Rajeg, Cibinong, Kabupaten Bogor, Jawa Barat".
+     */
+    public static function fullName(int | string | null $code): ?string
+    {
+        return app(WilayahRepository::class)->fullName($code);
+    }
 }
