@@ -2,17 +2,21 @@
     "name": "fikfikk/filament-wilayah",
     "description": "Cascading Indonesian region selects (provinsi, kabupaten/kota, kecamatan, desa/kelurahan) for Filament, backed by laravolt/indonesia.",
     "keywords": [
-        "FikFikk",
         "laravel",
         "filamentphp",
         "filament",
         "filament-plugin",
-        "filament-wilayah"
+        "indonesia",
+        "wilayah",
+        "region",
+        "province",
+        "address",
+        "laravolt"
     ],
-    "homepage": "https://github.com/fikfikk/filament-wilayah",
+    "homepage": "https://github.com/FikFikk/filament-wilayah",
     "support": {
-        "issues": "https://github.com/fikfikk/filament-wilayah/issues",
-        "source": "https://github.com/fikfikk/filament-wilayah"
+        "issues": "https://github.com/FikFikk/filament-wilayah/issues",
+        "source": "https://github.com/FikFikk/filament-wilayah"
     },
     "license": "MIT",
     "authors": [
@@ -23,15 +27,18 @@
         }
     ],
     "require": {
-        "php": "^8.2",
-        "filament/filament": "^5.0",
+        "php": "^8.3",
+        "filament/forms": "^5.0",
+        "filament/infolists": "^5.0",
+        "filament/tables": "^5.0",
+        "laravolt/indonesia": "~0.46",
         "spatie/laravel-package-tools": "^1.15.0"
     },
     "require-dev": {
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.0",
         "nunomaduro/collision": "^8.0",
-        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^3.7|^4.0",
         "pestphp/pest-plugin-arch": "^3.0|^4.0",
         "pestphp/pest-plugin-laravel": "^3.0|^4.0",
@@ -40,8 +47,7 @@
     },
     "autoload": {
         "psr-4": {
-            "FikFikk\\FilamentWilayah\\": "src/",
-            "FikFikk\\FilamentWilayah\\Database\\Factories\\": "database/factories/"
+            "FikFikk\\FilamentWilayah\\": "src/"
         }
     },
     "autoload-dev": {
@@ -62,10 +68,7 @@
         "laravel": {
             "providers": [
                 "FikFikk\\FilamentWilayah\\FilamentWilayahServiceProvider"
-            ],
-            "aliases": {
-                "FilamentWilayah": "FikFikk\\FilamentWilayah\\Facades\\FilamentWilayah"
-            }
+            ]
         }
     },
     "config": {
